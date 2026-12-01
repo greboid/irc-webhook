@@ -16,7 +16,7 @@ RUN RUSTFLAGS='-C target-feature=+crt-static' cargo build --release --locked
 
 FROM ghcr.io/greboid/dockerfiles/base
 
-COPY --from=builder /app/main /usr/libexec/irc-webhook.real
+COPY --from=builder /app/main /usr/libexec/secret-env/irc-webhook
 COPY --from=secret-env /src/target/release/secret-env /irc-webhook
 COPY secret-env.conf /etc/secret-env/irc-webhook.conf
 COPY --from=builder --chown=65532:65532 /data /data
