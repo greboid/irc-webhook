@@ -15,9 +15,10 @@ The following configuration settings are supported. Each flag can also be set th
 | `-rpc-token`        | `RPC_TOKEN`        | -           | Authentication token for IRC-bot              |
 | `-channel`          | `CHANNEL`          | -           | Channel to send messages to by default        |
 | `-allowed-channels` | `ALLOWED_CHANNELS` | -           | List of channels that messages may be sent to |
-| `-debug`            | `DEBUG`            | `false`     | Whether to enable debug logging               |
 | `-db-path`          | `DB_PATH`          | `/data/db`  | Path to the token database file               |
 | `-admin-key`        | `ADMIN_KEY`        | -           | Admin key for incoming requests (required)    |
+| `-log.level`        | `LOG_LEVEL`        | `info`      | Log level: debug, info, warn or error         |
+| `-log.format`       | `LOG_FORMAT`       | `text`      | Log format: text or json                      |
 
 The plugin refuses to start if `-admin-key` is not set.
 

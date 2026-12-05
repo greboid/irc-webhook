@@ -1,14 +1,12 @@
 module github.com/greboid/irc-webhook/v4
 
-go 1.24.0
-
-toolchain go1.24.1
+go 1.24.2
 
 require (
+	github.com/csmith/envflag/v2 v2.0.0
+	github.com/csmith/slogflags v1.2.0
 	github.com/greboid/irc-bot/v5 v5.0.8
-	github.com/kouhin/envflag v0.0.0-20150818174321-0e9a86061649
 	github.com/tidwall/buntdb v1.4.0
-	go.uber.org/zap v1.28.0
 )
 
 require (
@@ -21,7 +19,6 @@ require (
 	github.com/tidwall/pretty v1.2.1 // indirect
 	github.com/tidwall/rtred v0.1.2 // indirect
 	github.com/tidwall/tinyqueue v0.1.1 // indirect
-	go.uber.org/multierr v1.10.0 // indirect
 	golang.org/x/net v0.48.0 // indirect
 	golang.org/x/sys v0.39.0 // indirect
 	golang.org/x/text v0.32.0 // indirect

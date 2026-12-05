@@ -6,16 +6,16 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
 	"slices"
 	"strings"
 
+	"github.com/csmith/envflag/v2"
+	"github.com/csmith/slogflags"
 	"github.com/greboid/irc-bot/v5/plugins"
 	"github.com/greboid/irc-bot/v5/rpc"
-	"github.com/kouhin/envflag"
-	"go.uber.org/zap"
-	"go.uber.org/zap/zapcore"
 )
 
 var (
@@ -24,44 +24,36 @@ var (
 	RPCToken        = flag.String("rpc-token", "", "gRPC authentication token")
 	Channel         = flag.String("channel", "", "Channel to send messages to")
 	AllowedChannels = flag.String("allowed-channels", "", "Comma-separated list of allowed channels")
-	Debug           = flag.Bool("debug", false, "Show debugging info")
 	DBPath          = flag.String("db-path", "/data/db", "Path to token database")
 	AdminKey        = flag.String("admin-key", "", "Admin key for API")
 	db              *DB
 	helper          *plugins.PluginHelper
 	WebPathPrefix   = "webhook"
-	log             *zap.SugaredLogger
 )
 
 func main() {
-	err := envflag.Parse()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Unable to load config: %s\n", err.Error())
-		os.Exit(1)
-	}
-	log, err = CreateLogger(*Debug)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Unable to create logger: %s\n", err.Error())
-		os.Exit(1)
-	}
-	log.Infof("Starting webhook plugin")
+	envflag.Parse()
+	slogflags.Logger(slogflags.WithSetDefault(true))
+	slog.Info("Starting webhook plugin")
 	if *AdminKey == "" {
-		log.Fatalf("Admin key must be set")
+		slog.Error("Admin key must be set")
+		os.Exit(1)
 	}
+	var err error
 	db, err = NewDB(*DBPath)
 	if err != nil {
-		log.Fatalf("Unable to open database: %s", err.Error())
-		return
+		slog.Error("Unable to open database", "error", err)
+		os.Exit(1)
 	}
 	helper, err = plugins.NewHelper(fmt.Sprintf("%s:%d", *RPCHost, uint16(*RPCPort)), *RPCToken)
 	if err != nil {
-		log.Fatalf("Unable to create helper: %s", err.Error())
-		return
+		slog.Error("Unable to create helper", "error", err)
+		os.Exit(1)
 	}
 	err = helper.RegisterWebhook(WebPathPrefix, handleWebhook)
 	if err != nil {
-		log.Fatalf("Unable to register webhook: %s", err.Error())
-		return
+		slog.Error("Unable to register webhook", "error", err)
+		os.Exit(1)
 	}
 }
 
@@ -102,7 +94,7 @@ func checkChannel(channel string) (string, error) {
 }
 
 func handleWebhook(request *rpc.HttpRequest) *rpc.HttpResponse {
-	log.Infof("Received webhook: %s", request.Path)
+	slog.Info("Received webhook", "path", request.Path)
 	path := strings.ToLower(request.Path)
 	path = strings.TrimPrefix(path, "/")
 	path = strings.TrimPrefix(path, WebPathPrefix)
@@ -285,23 +277,4 @@ func sendMessage(request *rpc.HttpRequest) *rpc.HttpResponse {
 type HookBody struct {
 	Message string
 	Channel string
-}
-
-func CreateLogger(debug bool) (*zap.SugaredLogger, error) {
-	zapConfig := zap.NewDevelopmentConfig()
-	zapConfig.DisableCaller = !debug
-	zapConfig.EncoderConfig.EncodeLevel = zapcore.CapitalColorLevelEncoder
-	zapConfig.DisableStacktrace = !debug
-	zapConfig.OutputPaths = []string{"stdout"}
-	if debug {
-		zapConfig.Level = zap.NewAtomicLevelAt(zap.DebugLevel)
-	} else {
-		zapConfig.Level = zap.NewAtomicLevelAt(zap.InfoLevel)
-	}
-
-	logger, err := zapConfig.Build()
-	if err != nil {
-		return nil, err
-	}
-	return logger.Sugar(), nil
 }
