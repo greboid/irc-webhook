@@ -5,7 +5,7 @@ COPY . /app
 RUN CGO_ENABLED=0 GOOS=linux go build -a -ldflags '-extldflags "-static"' -trimpath -ldflags=-buildid= -o main ./cmd/webhook
 RUN mkdir /data
 
-FROM alpine:3.25 AS secret-env
+FROM alpine:3.25.1 AS secret-env
 
 ARG SECRET_ENV_TAG="v0.2.0"
 
